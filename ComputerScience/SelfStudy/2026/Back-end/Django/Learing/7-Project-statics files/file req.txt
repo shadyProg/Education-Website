@@ -1,0 +1,435 @@
+You are working inside an existing Django project.
+
+I have imported multiple ready-made HTML web pages/templates into this Django project. Your task is to integrate the frontend pages with Django's URL routing system and make the navigation between pages work correctly.
+
+## Main Goal
+
+Inspect the entire Django project and connect all frontend navigation elements (buttons, links, forms, navigation menus, cards, etc.) to the correct Django URLs.
+
+Do NOT redesign the UI and do NOT change the existing visual structure unless it is absolutely necessary.
+
+---
+
+## 1. First, inspect the project
+
+Before modifying anything, inspect:
+
+* Project structure
+* All Django apps
+* `settings.py`
+* Project-level `urls.py`
+* Every app's `urls.py`
+* Every `views.py`
+* All templates
+* Template inheritance such as:
+
+  * `base.html`
+  * `{% extends %}`
+  * `{% include %}`
+* Existing URL namespaces and `app_name`
+* Existing URL `name=` values
+* Existing views and their relationships
+
+Understand how the current Django project is organized before making changes.
+
+---
+
+## 2. Django URL naming convention
+
+Follow Django's standard URL naming system.
+
+For each app, use:
+
+```python
+app_name = "app_name"
+```
+
+And define URLs using meaningful names:
+
+```python
+path("dashboard/", views.dashboard, name="dashboard")
+path("students/", views.students, name="students")
+path("profile/", views.profile, name="profile")
+```
+
+Templates should reference them using:
+
+```django
+{% url 'app_name:dashboard' %}
+```
+
+Example:
+
+```html
+<a href="{% url 'accounts:profile' %}">
+    Profile
+</a>
+```
+
+Do NOT hardcode URLs such as:
+
+```html
+<a href="/accounts/profile/">
+```
+
+when a Django named URL exists.
+
+---
+
+## 3. Connect every navigation element
+
+Search through all templates and identify elements such as:
+
+* `<a href="">`
+* `<button>`
+* navigation links
+* sidebar links
+* navbar links
+* dashboard cards
+* "View"
+* "Details"
+* "Edit"
+* "Delete"
+* "Create"
+* "Login"
+* "Logout"
+* "Register"
+* "Profile"
+* "Dashboard"
+* "Back"
+* "Next"
+* "Submit"
+* pagination links
+* course links
+* student links
+* teacher links
+* management links
+
+Connect each element to the appropriate Django URL.
+
+For example, replace:
+
+```html
+<a href="students.html">
+```
+
+with:
+
+```django
+<a href="{% url 'students:list' %}">
+```
+
+If the URL requires an ID:
+
+```django
+<a href="{% url 'students:detail' student.id %}">
+```
+
+or if the URL uses a named parameter:
+
+```django
+<a href="{% url 'students:detail' pk=student.id %}">
+```
+
+Use the actual parameter names defined in `urls.py`.
+
+---
+
+## 4. If a required URL does not exist
+
+If a template refers to a page that does not currently have a Django URL:
+
+1. Identify the intended destination.
+2. Check whether a corresponding view already exists.
+3. If the view exists, add the appropriate URL.
+4. If the view does not exist, DO NOT invent complicated business logic.
+5. Clearly identify what is missing and create only the minimum required structure if it is obvious from the existing project.
+
+Example:
+
+If the template needs:
+
+```django
+{% url 'courses:list' %}
+```
+
+but `courses/urls.py` does not contain it, add the appropriate URL only if the corresponding view exists.
+
+---
+
+## 5. Project-level URL configuration
+
+Make sure every app is correctly included in the main project's `urls.py`.
+
+For example:
+
+```python
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("accounts/", include("accounts.urls")),
+    path("students/", include("students.urls")),
+    path("teachers/", include("teachers.urls")),
+]
+```
+
+Use the project's existing architecture rather than unnecessarily restructuring it.
+
+---
+
+## 6. Namespace rules
+
+Prefer namespaced URLs.
+
+Example:
+
+### students/urls.py
+
+```python
+from django.urls import path
+from . import views
+
+app_name = "students"
+
+urlpatterns = [
+    path("", views.student_list, name="list"),
+    path("<int:pk>/", views.student_detail, name="detail"),
+]
+```
+
+Then in templates:
+
+```django
+{% url 'students:list' %}
+```
+
+and:
+
+```django
+{% url 'students:detail' student.pk %}
+```
+
+Do not use ambiguous global URL names when the project already uses namespaces.
+
+---
+
+## 7. Forms
+
+Inspect all forms.
+
+If a form currently contains:
+
+```html
+<form action="#">
+```
+
+or an incorrect hardcoded URL, connect it to the appropriate Django URL:
+
+```django
+<form method="POST" action="{% url 'students:create' %}">
+```
+
+Make sure the method matches the existing view:
+
+```html
+<form method="POST">
+    {% csrf_token %}
+```
+
+Do not change the form's fields unless necessary.
+
+---
+
+## 8. Authentication links
+
+Inspect authentication-related pages and connect:
+
+* Login
+* Logout
+* Register
+* Password reset
+* Profile
+* Dashboard
+
+Use the project's existing authentication implementation.
+
+Do NOT replace an existing custom authentication system with Django's default authentication system unless the project already uses it.
+
+---
+
+## 9. Dynamic links
+
+If a page displays objects dynamically, make sure links use the object's actual identifier.
+
+Example:
+
+```django
+{% for course in courses %}
+    <a href="{% url 'courses:detail' course.pk %}">
+        {{ course.name }}
+    </a>
+{% endfor %}
+```
+
+Do NOT use fake IDs or hardcoded URLs.
+
+---
+
+## 10. Static files
+
+Do not break the existing static files.
+
+Keep:
+
+```django
+{% load static %}
+```
+
+and existing references such as:
+
+```django
+{% static 'css/style.css' %}
+```
+
+Do not replace working static paths unnecessarily.
+
+---
+
+## 11. Template conversion
+
+If the imported pages are still standalone HTML files, convert them properly into Django templates where necessary.
+
+For example:
+
+```html
+href="dashboard.html"
+```
+
+should become:
+
+```django
+href="{% url 'dashboard:index' %}"
+```
+
+Do not blindly replace every `.html` reference. First determine which Django view and URL correspond to that page.
+
+---
+
+## 12. Important constraints
+
+Do NOT:
+
+* Redesign the frontend
+* Change colors
+* Change CSS unnecessarily
+* Remove JavaScript
+* Remove existing components
+* Rename models
+* Rename views without a strong reason
+* Create duplicate URLs
+* Create duplicate views
+* Hardcode URLs when Django named URLs can be used
+* Invent nonexistent models or database fields
+* Break existing functionality
+
+Preserve the existing project architecture.
+
+---
+
+## 13. URL consistency
+
+After making changes, search the entire project for:
+
+```text
+href=
+action=
+redirect(
+reverse(
+{% url
+```
+
+Find broken or inconsistent navigation.
+
+Also search for:
+
+```text
+.html
+href="#"
+href=""
+```
+
+and determine whether each one should be connected to a Django route.
+
+Not every `href="#"` is necessarily a page navigation; leave UI-only elements alone if they are intentionally handled by JavaScript.
+
+---
+
+## 14. Validate the project
+
+After modifications, verify:
+
+```bash
+python manage.py check
+```
+
+Then inspect URL resolution and fix:
+
+* `NoReverseMatch`
+* `Resolver404`
+* incorrect namespaces
+* incorrect URL parameters
+* missing `app_name`
+* missing `include()`
+* incorrect URL names
+
+If possible, run the project and test the main navigation flow.
+
+---
+
+## 15. Final report
+
+After completing the integration, give me a concise report containing:
+
+### Modified files
+
+List every file you changed.
+
+### URL structure
+
+Show the important URL structure:
+
+```text
+accounts/
+    login/
+    logout/
+    profile/
+
+students/
+    /
+    <id>/
+    create/
+    edit/<id>/
+
+courses/
+    /
+    <id>/
+```
+
+### Template connections
+
+Explain which major frontend pages were connected to which Django URLs.
+
+### Remaining problems
+
+List anything that could not be connected because the corresponding view, model, or URL does not exist.
+
+### Validation
+
+Tell me whether:
+
+```bash
+python manage.py check
+```
+
+passes successfully.
+
+Most importantly: **inspect first, understand the existing Django architecture, then modify it. Do not blindly rewrite the project.**
