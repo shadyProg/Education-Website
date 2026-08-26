@@ -23,3 +23,8 @@ if settings.DEBUG:
 
 download this packge for support image
  pip install pillow
+ 
+
+
+ المارة الجاية صلح ال top section 
+ هو مفروض متشابه بس بغير كلمة او رابط مع كل صفحة 
